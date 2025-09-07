@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องมือวิเคราะห์ความเป็นไปได้</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .container {
+            max-width: 768px;
+        }
+        #calculate_button {
+            transition: transform 0.2s ease-in-out;
+        }
+        #calculate_button:hover {
+            transform: scale(1.02);
+        }
+        #calculate_button:active {
+            transform: scale(0.98);
+        }
+        .scrollable-select {
+            max-height: 200px;
+            overflow-y: auto;
+            border-radius: 0.375rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl w-full container space-y-8">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">เครื่องมือวิเคราะห์ความเป็นไปได้ของโครงการ</h1>
+            <p class="text-gray-600">กรอกข้อมูลเพื่อดูผลลัพธ์</p>
+        </div>
+
+        <form id="feasibility_form" class="space-y-6">
+            <!-- Province Section -->
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">ข้อมูลพื้นที่</h2>
+                <label for="province_select" class="block text-sm font-medium text-gray-700">เลือกจังหวัด</label>
+                <select id="province_select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200 scrollable-select">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+
+                <!-- Province Details Display -->
+                <div class="bg-gray-50 p-4 rounded-xl shadow mt-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-700">Avg TC ต่อเดือน</h3>
+                            <p id="avg_tc_display" class="mt-1 text-base font-bold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-700">Avg rev ต่อเดือน (บาท)</h3>
+                            <p id="avg_rev_display" class="mt-1 text-base font-bold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium text-gray-700">Tier</h3>
+                            <p id="tier_display" class="mt-1 text-base font-bold text-gray-900">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CAPEX Section -->
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">CAPEX: ค่าลงทุน</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="charger_price" class="block text-sm font-medium text-gray-700">ราคา Charger ต่อเครื่อง (บาท)</label>
+                        <input type="number" id="charger_price" value="750000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="num_chargers" class="block text-sm font-medium text-gray-700">จำนวนเครื่อง</label>
+                        <input type="number" id="num_chargers" value="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="1" required>
+                    </div>
+                    <div>
+                        <label for="electricity_system" class="block text-sm font-medium text-gray-700">Electricity System (บาท)</label>
+                        <input type="number" id="electricity_system" value="1000000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="structure_cost" class="block text-sm font-medium text-gray-700">ค่าโครงสร้าง (บาท)</label>
+                        <input type="number" id="structure_cost" value="500000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPEX Section -->
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">OPEX: ค่าใช้จ่ายดำเนินงาน</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="maintenance" class="block text-sm font-medium text-gray-700">Maintenance (บาท/เครื่อง/ปี)</label>
+                        <input type="number" id="maintenance" value="40000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="insurance" class="block text-sm font-medium text-gray-700">Insurance (บาท/เครื่อง/ปี)</label>
+                        <input type="number" id="insurance" value="14000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="communication" class="block text-sm font-medium text-gray-700">Communication (บาท/ปี)</label>
+                        <input type="number" id="communication" value="3000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="transaction_fee" class="block text-sm font-medium text-gray-700">Transaction Fee (% ของรายได้)</label>
+                        <input type="number" id="transaction_fee" value="0.015" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="0.001" required>
+                    </div>
+                    <div>
+                        <label for="backend_service" class="block text-sm font-medium text-gray-700">Backend Service (บาท/ปี)</label>
+                        <input type="number" id="backend_service" value="10788" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Assumptions -->
+            <div>
+                <h2 class="text-xl font-bold text-gray-800 mb-4">สมมติฐาน</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="avg_revenue_per_month" class="block text-sm font-medium text-gray-700">รายได้เฉลี่ยต่อเดือน (บาท)</label>
+                        <input type="number" id="avg_revenue_per_month" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="any" required>
+                    </div>
+                    <div>
+                        <label for="discount_rate" class="block text-sm font-medium text-gray-700">Discount rate (%)</label>
+                        <input type="number" id="discount_rate" value="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="0.01" required>
+                    </div>
+                    <div>
+                        <label for="growth_rate" class="block text-sm font-medium text-gray-700">Growth rate (%)</label>
+                        <input type="number" id="growth_rate" value="0.1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 transition-all duration-200" step="0.01" required>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="calculate_button" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200">
+                คำนวณ
+            </button>
+        </form>
+
+        <!-- Result Display Section -->
+        <div id="results_section" class="space-y-6">
+            <hr class="border-gray-300">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gray-50 p-4 rounded-xl text-center shadow">
+                    <h2 class="text-lg font-semibold text-gray-800">NPV (บาท)</h2>
+                    <p id="npv_result" class="mt-2 text-2xl font-bold text-gray-900">-</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl text-center shadow">
+                    <h2 class="text-lg font-semibold text-gray-800">IRR (%)</h2>
+                    <p id="irr_result" class="mt-2 text-2xl font-bold text-gray-900">-</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl text-center shadow">
+                    <h2 class="text-lg font-semibold text-gray-800">PBP (ปี)</h2>
+                    <p id="pbp_result" class="mt-2 text-2xl font-bold text-gray-900">-</p>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-xl text-center shadow-lg">
+                <h2 class="text-lg font-semibold text-gray-800">การตัดสินใจ</h2>
+                <p id="decision_result" class="mt-2 text-3xl font-bold">-</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const provinceData = {
+            "กรุงเทพมหานคร": { avgTc: 354.58, avgRev: 69601.75, tier: "A" },
+            "กระบี่": { avgTc: 236.41, avgRev: 43589.64, tier: "A" },
+            "กาญจนบุรี": { avgTc: 65.61, avgRev: 14913.53, tier: "D" },
+            "ขอนแก่น": { avgTc: 218.43, avgRev: 39573.15, tier: "B" },
+            "จันทบุรี": { avgTc: 24.06, avgRev: 2169.54, tier: "D" },
+            "ฉะเชิงเทรา": { avgTc: 88.00, avgRev: 16183.18, tier: "D" },
+            "ชลบุรี": { avgTc: 150.03, avgRev: 27163.76, tier: "C" },
+            "ชัยภูมิ": { avgTc: 111.41, avgRev: 27150.77, tier: "C" },
+            "เชียงราย": { avgTc: 104.97, avgRev: 21105.51, tier: "D" },
+            "เชียงใหม่": { avgTc: 155.08, avgRev: 56549.75, tier: "A" },
+            "ตรัง": { avgTc: 175.50, avgRev: 36151.78, tier: "B" },
+            "ตราด": { avgTc: 83.10, avgRev: 18012.33, tier: "D" },
+            "ตาก": { avgTc: 173.20, avgRev: 32328.61, tier: "C" },
+            "นครนายก": { avgTc: 63.63, avgRev: 12151.05, tier: "D" },
+            "นครปฐม": { avgTc: 134.11, avgRev: 53703.07, tier: "A" },
+            "นครราชสีมา": { avgTc: 139.48, avgRev: 55851.19, tier: "A" },
+            "นครศรีธรรมราช": { avgTc: 228.00, avgRev: 48943.46, tier: "A" },
+            "นครสวรรค์": { avgTc: 105.74, avgRev: 21326.69, tier: "D" },
+            "นนทบุรี": { avgTc: 181.59, avgRev: 37828.92, tier: "B" },
+            "น่าน": { avgTc: 140.00, avgRev: 27866.52, tier: "C" },
+            "บึงกาฬ": { avgTc: 110.00, avgRev: 24706.75, tier: "C" },
+            "บุรีรัมย์": { avgTc: 122.00, avgRev: 25167.31, tier: "C" },
+            "ปทุมธานี": { avgTc: 97.83, avgRev: 18274.94, tier: "D" },
+            "ประจวบคีรีขันธ์": { avgTc: 155.00, avgRev: 31730.01, tier: "C" },
+            "ปราจีนบุรี": { avgTc: 114.86, avgRev: 25134.46, tier: "C" },
+            "พระนครศรีอยุธยา": { avgTc: 103.11, avgRev: 22359.88, tier: "D" },
+            "พังงา": { avgTc: 279.79, avgRev: 53523.51, tier: "A" },
+            "พัทลุง": { avgTc: 184.81, avgRev: 37966.52, tier: "B" },
+            "พิจิตร": { avgTc: 65.00, avgRev: 12891.75, tier: "D" },
+            "พิษณุโลก": { avgTc: 99.78, avgRev: 20891.75, tier: "D" },
+            "เพชรบุรี": { avgTc: 180.20, avgRev: 35154.21, tier: "B" },
+            "เพชรบูรณ์": { avgTc: 112.50, avgRev: 25841.01, tier: "C" },
+            "ภูเก็ต": { avgTc: 250.00, avgRev: 46979.79, tier: "A" },
+            "มหาสารคาม": { avgTc: 111.00, avgRev: 22442.23, tier: "D" },
+            "มุกดาหาร": { avgTc: 162.00, avgRev: 31411.33, tier: "C" },
+            "ยะลา": { avgTc: 147.28, avgRev: 33719.88, tier: "B" },
+            "ยโสธร": { avgTc: 120.00, avgRev: 37171.74, tier: "B" },
+            "ร้อยเอ็ด": { avgTc: 147.79, avgRev: 30129.21, tier: "C" },
+            "ระนอง": { avgTc: 100.00, avgRev: 22534.61, tier: "D" },
+            "ระยอง": { avgTc: 90.64, avgRev: 17914.14, tier: "D" },
+            "ราชบุรี": { avgTc: 150.00, avgRev: 28543.12, tier: "C" },
+            "ลพบุรี": { avgTc: 121.75, avgRev: 24704.91, tier: "C" },
+            "ลำปาง": { avgTc: 104.75, avgRev: 21013.68, tier: "D" },
+            "เลย": { avgTc: 119.50, avgRev: 23555.77, tier: "D" },
+            "ศรีสะเกษ": { avgTc: 135.00, avgRev: 28980.59, tier: "C" },
+            "สกลนคร": { avgTc: 121.36, avgRev: 25686.07, tier: "C" },
+            "สงขลา": { avgTc: 147.92, avgRev: 38656.46, tier: "B" },
+            "สตูล": { avgTc: 143.00, avgRev: 31448.42, tier: "C" },
+            "สระบุรี": { avgTc: 131.95, avgRev: 27791.75, tier: "C" },
+            "สระแก้ว": { avgTc: 120.00, avgRev: 25087.66, tier: "C" },
+            "สมุทรปราการ": { avgTc: 163.02, avgRev: 25700.27, tier: "C" },
+            "สมุทรสงคราม": { avgTc: 110.00, avgRev: 22765.23, tier: "D" },
+            "สมุทรสาคร": { avgTc: 178.60, avgRev: 41259.98, tier: "B" },
+            "สุพรรณบุรี": { avgTc: 187.55, avgRev: 31734.56, tier: "C" },
+            "สุราษฎร์ธานี": { avgTc: 145.93, avgRev: 26932.99, tier: "C" },
+            "สุรินทร์": { avgTc: 138.09, avgRev: 28205.14, tier: "C" },
+            "หนองบัวลำภู": { avgTc: 154.00, avgRev: 29019.24, tier: "C" },
+            "อ่างทอง": { avgTc: 100.00, avgRev: 19163.48, tier: "D" },
+            "อุดรธานี": { avgTc: 154.69, avgRev: 28269.21, tier: "C" },
+            "อุตรดิตถ์": { avgTc: 86.66, avgRev: 17462.61, tier: "D" },
+            "อุบลราชธานี": { avgTc: 166.2, avgRev: 34582.42, tier: "B" },
+            "นครพนม": { avgTc: 90.00, avgRev: 18501.95, tier: "D" },
+            "แม่ฮ่องสอน": { avgTc: 90.00, avgRev: 18501.95, tier: "D" },
+            "สิงห์บุรี": { avgTc: 120.00, avgRev: 24718.78, tier: "C" },
+            "เพชรบูรณ์": { avgTc: 112.50, avgRev: 25841.01, tier: "C" },
+            "พิจิตร": { avgTc: 65.00, avgRev: 12891.75, tier: "D" }
+        };
+
+        // Main function to calculate NPV, IRR, and PBP
+        function calculateFeasibility() {
+            // Get values from the input fields
+            const numChargers = parseFloat(document.getElementById('num_chargers').value);
+            const chargerPrice = parseFloat(document.getElementById('charger_price').value);
+            const electricitySystem = parseFloat(document.getElementById('electricity_system').value);
+            const structureCost = parseFloat(document.getElementById('structure_cost').value);
+            const maintenance = parseFloat(document.getElementById('maintenance').value);
+            const insurance = parseFloat(document.getElementById('insurance').value);
+            const communication = parseFloat(document.getElementById('communication').value);
+            const transactionFee = parseFloat(document.getElementById('transaction_fee').value);
+            const backendService = parseFloat(document.getElementById('backend_service').value);
+            const discountRate = parseFloat(document.getElementById('discount_rate').value);
+            const growthRate = parseFloat(document.getElementById('growth_rate').value);
+            const avgRevenuePerMonth = parseFloat(document.getElementById('avg_revenue_per_month').value);
+            const numYears = 10;
+            
+            // Calculate initial investment (CAPEX)
+            const initialInvestment = (chargerPrice * numChargers) + electricitySystem + structureCost;
+            
+            let cumulativeCashFlow = -initialInvestment;
+            const cashFlows = [-initialInvestment];
+            let paybackPeriod = -1;
+
+            // Calculate cash flow for each year
+            for (let year = 1; year <= numYears; year++) {
+                const annualRevenue = (avgRevenuePerMonth * 12) * Math.pow(1 + growthRate, year);
+                const annualOpex = (maintenance * numChargers) + (insurance * numChargers) + communication + (annualRevenue * transactionFee) + backendService;
+                const cashFlow = annualRevenue - annualOpex;
+                cashFlows.push(cashFlow);
+                
+                cumulativeCashFlow += cashFlow;
+                
+                // Calculate Payback Period (PBP)
+                if (paybackPeriod === -1 && cumulativeCashFlow >= 0) {
+                    const prevCumulativeCF = cumulativeCashFlow - cashFlow;
+                    paybackPeriod = (year - 1) + (Math.abs(prevCumulativeCF) / cashFlow);
+                }
+            }
+
+            // Function to calculate NPV for a given rate
+            function calculateNPV(rate, cashFlows) {
+                let npv = 0;
+                for (let i = 0; i < cashFlows.length; i++) {
+                    npv += cashFlows[i] / Math.pow(1 + rate, i);
+                }
+                return npv;
+            }
+
+            // Calculate Internal Rate of Return (IRR) using the Newton-Raphson method for higher accuracy
+            let irr = 0;
+            let rate = 0.1;
+            const precision = 0.0001;
+            const maxIterations = 100;
+            for (let i = 0; i < maxIterations; i++) {
+                const f = calculateNPV(rate, cashFlows);
+                let fPrime = 0;
+                for (let j = 0; j < cashFlows.length; j++) {
+                    fPrime += (-j) * cashFlows[j] / Math.pow(1 + rate, j + 1);
+                }
+                
+                if (fPrime === 0) {
+                    irr = 0; // Avoid division by zero
+                    break;
+                }
+
+                const newRate = rate - f / fPrime;
+                if (Math.abs(newRate - rate) < precision) {
+                    irr = newRate;
+                    break;
+                }
+                rate = newRate;
+            }
+            
+            return {
+                npv: calculateNPV(discountRate, cashFlows),
+                irr: irr,
+                pbp: paybackPeriod
+            };
+        }
+
+        // Function to update the results on the screen
+        function updateResults() {
+            try {
+                // Check if all required fields are filled
+                const inputs = document.querySelectorAll('#feasibility_form input');
+                for (const input of inputs) {
+                    if (input.required && !input.value) {
+                        // Throw an error if any required field is empty
+                        throw new Error('กรุณาใส่ข้อมูลให้ครบถ้วน');
+                    }
+                }
+                
+                const results = calculateFeasibility();
+                const npv = results.npv;
+                const irr = results.irr;
+                const pbp = results.pbp;
+                
+                const npvElement = document.getElementById('npv_result');
+                const irrElement = document.getElementById('irr_result');
+                const pbpElement = document.getElementById('pbp_result');
+                const decisionElement = document.getElementById('decision_result');
+                
+                npvElement.textContent = npv.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                irrElement.textContent = `${(irr * 100).toFixed(2)}%`;
+                pbpElement.textContent = pbp !== -1 ? `${pbp.toFixed(2)} ปี` : 'ไม่สามารถคืนทุนได้';
+
+                // Determine the project decision based on the results
+                if (irr > parseFloat(document.getElementById('discount_rate').value) && npv > 0) {
+                    decisionElement.textContent = 'ลุยเลยยย';
+                    decisionElement.className = 'mt-2 text-3xl font-bold text-green-600';
+                } else {
+                    decisionElement.textContent = 'ไม่เอา';
+                    decisionElement.className = 'mt-2 text-3xl font-bold text-red-600';
+                }
+
+            } catch (e) {
+                // Handle errors, such as incomplete data
+                console.error("Calculation Error:", e);
+                const decisionElement = document.getElementById('decision_result');
+                decisionElement.textContent = e.message;
+                decisionElement.className = 'mt-2 text-xl font-bold text-red-600';
+            }
+        }
+
+        // Initialize the app on window load
+        window.onload = function() {
+            const provinceSelect = document.getElementById('province_select');
+            const avgRevenueInput = document.getElementById('avg_revenue_per_month');
+            const avgTcDisplay = document.getElementById('avg_tc_display');
+            const avgRevDisplay = document.getElementById('avg_rev_display');
+            const tierDisplay = document.getElementById('tier_display');
+            const calculateButton = document.getElementById('calculate_button');
+            const form = document.getElementById('feasibility_form');
+
+            // Populate the dropdown with province data
+            const sortedProvinces = Object.keys(provinceData).sort();
+            for (const province of sortedProvinces) {
+                const option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                provinceSelect.appendChild(option);
+            }
+
+            // Function to update the province details display
+            function updateProvinceDetails(provinceName) {
+                const data = provinceData[provinceName];
+                if (data) {
+                    avgTcDisplay.textContent = data.avgTc.toFixed(2);
+                    avgRevDisplay.textContent = data.avgRev.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    tierDisplay.textContent = data.tier;
+                    avgRevenueInput.value = data.avgRev;
+                } else {
+                    avgTcDisplay.textContent = '-';
+                    avgRevDisplay.textContent = '-';
+                    tierDisplay.textContent = '-';
+                    avgRevenueInput.value = '';
+                }
+            }
+            
+            // Set initial values for the dropdown and display fields
+            const initialProvince = "กรุงเทพมหานคร";
+            provinceSelect.value = initialProvince;
+            updateProvinceDetails(initialProvince);
+            
+            // Add event listener for when a new province is selected
+            provinceSelect.addEventListener('change', (event) => {
+                const selectedProvince = event.target.value;
+                updateProvinceDetails(selectedProvince);
+                // The user needs to click the button to see the updated results, so we don't call updateResults() here.
+            });
+
+            // Add the click event listener to the "calculate" button
+            // We attach the listener to the form's submit event for better accessibility and robustness
+            calculateButton.addEventListener('click', updateResults);
+
+            // Perform an initial calculation to display results on page load
+            updateResults();
+        };
+    </script>
+</body>
+</html>
+
